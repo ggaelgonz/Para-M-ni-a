@@ -20,8 +20,10 @@
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             overflow: hidden;
             text-align: center;
+            position: relative;
         }
 
+        /* Tarjeta Inicial */
         .card {
             background: rgba(255, 255, 255, 0.85);
             padding: 30px;
@@ -32,6 +34,7 @@
             width: 400px;
             z-index: 10;
             border: 2px solid #ff85a1;
+            transition: opacity 0.8s ease, transform 0.8s ease;
             animation: aparecer 1.5s ease-out;
         }
 
@@ -65,12 +68,53 @@
             background-color: #ff7096;
         }
 
+        /* Flores Flotantes */
         .elemento-flotante {
             position: absolute;
             bottom: -50px;
-            font-size: 24px;
             pointer-events: none;
             animation: flotar 5s linear infinite;
+            z-index: 5;
+        }
+
+        /* Contenedor del Árbol de Girasoles */
+        #contenedor-arbol {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            bottom: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .tronco {
+            width: 16px;
+            height: 0px;
+            background: linear-gradient(to top, #5c4033, #8b5a2b);
+            border-radius: 10px 10px 0 0;
+            position: relative;
+            transition: height 2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .rama {
+            position: absolute;
+            height: 8px;
+            background: #8b5a2b;
+            border-radius: 4px;
+            transform-origin: left center;
+            opacity: 0;
+            transition: all 1.5s ease;
+        }
+
+        .girasol-arbol {
+            position: absolute;
+            font-size: 0px;
+            transform: translate(-50%, -50%) scale(0);
+            transition: transform 1s cubic-bezier(0.175, 0.885, 0.32, 1.275), font-size 1s;
         }
 
         @keyframes aparecer {
@@ -97,23 +141,26 @@
         Tu navegador no soporta este elemento de audio.
     </audio>
 
-    <div class="card">
+    <div class="card" id="mi-tarjeta">
         <h1>¡Hola, mi niña! ✨</h1>
         <p>Hoy quería recordarte lo mucho que me gustas, sé que hemos tenido días en donde no entendemos lo que está pasando, pero me importas demasiado por eso mismo estoy aquí, solo quería decirte que te quiero con todo mi corazón y no quiero que te alejes de mí. Presiona el botón para ver algo bonito.</p>
         <button class="heart-btn" onclick="iniciarSorpresa()">Presiona aquí ❤️</button>
     </div>
 
-    <script>
-        const emojis = ['🌸', '🌹', '🌷', '🌺', '🌻', '✨', '❤️', '💝'];
+    <div id="contenedor-arbol"></div>
 
-        function crearElemento() {
+    <script>
+        // Lista de flores enfocada en Girasoles y Tulipanes
+        const flores = ['🌻', '🌷', '🌻', '🌷', '✨', '💛', '🌷', '🌻'];
+
+        function crearFlorFlotante() {
             const elemento = document.createElement('div');
             elemento.classList.add('elemento-flotante');
-            elemento.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+            elemento.innerText = flores[Math.floor(Math.random() * flores.length)];
             elemento.style.left = Math.random() * 100 + 'vw';
-            elemento.style.fontSize = Math.random() * (35 - 20) + 20 + 'px';
+            elemento.style.fontSize = Math.random() * (40 - 22) + 22 + 'px';
             
-            const duracion = Math.random() * (6 - 3) + 3;
+            const duracion = Math.random() * (6 - 3.5) + 3.5;
             elemento.style.animationDuration = duracion + 's';
 
             document.body.appendChild(elemento);
@@ -123,16 +170,91 @@
             }, duracion * 1000);
         }
 
+        function construirArbolGirasoles() {
+            const contenedor = document.getElementById('contenedor-arbol');
+            
+            // Crear el tronco principal
+            const tronco = document.createElement('div');
+            tronco.classList.add('tronco');
+            contenedor.appendChild(tronco);
+
+            // Hacer crecer el tronco después de un mini delay
+            setTimeout(() => {
+                // Ajuste de altura según pantalla del cel
+                tronco.style.height = window.innerHeight * 0.45 + 'px';
+            }, 100);
+
+            // Definición de las ramas y dónde van los girasoles del árbol
+            const configuracionRamas = [
+                { top: '30%', left: '100%', ancho: '60px', rotacion: '-30deg', delay: 1200 },
+                { top: '45%', left: '-300%', ancho: '65px', rotacion: '210deg', delay: 1400 },
+                { top: '60%', left: '100%', ancho: '50px', rotacion: '-15deg', delay: 1600 },
+                { top: '20%', left: '-200%', ancho: '50px', rotacion: '195deg', delay: 1700 },
+                // Copa del árbol (Girasoles principales arriba)
+                { top: '0%', left: '50%', ancho: '0px', rotacion: '0deg', delay: 2000, principal: true }
+            ];
+
+            configuracionRamas.forEach(conf => {
+                setTimeout(() => {
+                    if (!conf.principal) {
+                        const rama = document.createElement('div');
+                        rama.classList.add('rama');
+                        rama.style.top = conf.top;
+                        rama.style.left = conf.left.includes('-') ? '0px' : '100%';
+                        rama.style.width = conf.ancho;
+                        rama.style.transform = `rotate(${conf.rotacion})`;
+                        rama.style.opacity = '1';
+                        tronco.appendChild(rama);
+                    }
+
+                    // Brotar los girasoles gigantes del árbol
+                    const girasol = document.createElement('div');
+                    girasol.classList.add('girasol-arbol');
+                    girasol.innerText = '🌻';
+                    girasol.style.fontSize = '65px';
+                    girasol.style.top = conf.top;
+                    
+                    if(conf.principal) {
+                        girasol.style.left = '50%';
+                        girasol.style.fontSize = '85px'; // El girasol de la punta más grande
+                    } else {
+                        girasol.style.left = conf.left.includes('-') ? `-${conf.ancho}` : `calc(100% + ${conf.ancho})`;
+                    }
+
+                    tronco.appendChild(girasol);
+
+                    setTimeout(() => {
+                        girasol.style.transform = 'translate(-50%, -50%) scale(1)';
+                    }, 50);
+
+                }, conf.delay);
+            });
+        }
+
         function iniciarSorpresa() {
+            // 1. Arrancar la música de fondo de Drive
             const musica = document.getElementById('musica-fondo');
             musica.play().catch(error => {
-                console.log("Error al reproducir el audio:", error);
+                console.log("Error con el audio:", error);
             });
 
-            for(let i = 0; i < 30; i++) {
-                setTimeout(crearElemento, i * 100);
+            // 2. Hacer desaparecer la carta con suavidad
+            const tarjeta = document.getElementById('mi-tarjeta');
+            tarjeta.style.opacity = '0';
+            tarjeta.style.transform = 'scale(0.8)';
+            
+            setTimeout(() => {
+                tarjeta.remove(); // La borramos por completo para limpiar la pantalla
+                
+                // 3. Comenzar a armar el árbol de girasoles
+                construirArbolGirasoles();
+            }, 800);
+
+            // 4. Lluvia masiva e infinita de Tulipanes y Girasoles de fondo
+            for(let i = 0; i < 25; i++) {
+                setTimeout(crearFlorFlotante, i * 120);
             }
-            setInterval(crearElemento, 300);
+            setInterval(crearFlorFlotante, 250);
         }
     </script>
 </body>
