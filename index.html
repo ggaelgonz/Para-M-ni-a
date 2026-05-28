@@ -65,7 +65,6 @@
             background-color: #ff7096;
         }
 
-        /* Animación de las flores flotantes */
         .elemento-flotante {
             position: absolute;
             bottom: -50px;
@@ -93,16 +92,14 @@
 </head>
 <body>
 
-    <!-- REPRODUCTOR CON LA CANCIÓN "AHÍ" DE ADÁN CRUZ -->
     <audio id="musica-fondo" loop>
-        <source src="https://archive.org/download/adan-cruz-ahi/Adan%20Cruz%20-%20Ahi.mp3" type="audio/mpeg">
+        <source src="https://docs.google.com/uc?export=download&id=1KK0wVKbddlONeALud-iZLCpulca3fTNI" type="audio/mpeg">
         Tu navegador no soporta este elemento de audio.
     </audio>
 
     <div class="card">
-        <!-- Puedes cambiar el título y mensaje aquí abajo -->
-        <h1>¡Hola mi niña!✨</h1>
-        <p> Hoy quería recordarte lo mucho que me gustas, sé que hemos tenido días en donde no entendemos lo que está pasando, pero me importas demasiado por eso mismo estoy aquí, solo quería decirte que te quiero con todo mi corazón y no quiero que te alejes de mí. Presiona el botón para ver algo bonito.</p>
+        <h1>¡Hola, mi niña! ✨</h1>
+        <p>Hoy quería recordarte lo mucho que me gustas, sé que hemos tenido días en donde no entendemos lo que está pasando, pero me importas demasiado por eso mismo estoy aquí, solo quería decirte que te quiero con todo mi corazón y no quiero que te alejes de mí. Presiona el botón para ver algo bonito.</p>
         <button class="heart-btn" onclick="iniciarSorpresa()">Presiona aquí ❤️</button>
     </div>
 
@@ -127,13 +124,11 @@
         }
 
         function iniciarSorpresa() {
-            // Inicia la rola de Adán Cruz
             const musica = document.getElementById('musica-fondo');
             musica.play().catch(error => {
-                console.log("Error al reproducir:", error);
+                console.log("Error al reproducir el audio:", error);
             });
 
-            // Lanza la lluvia de flores y corazones
             for(let i = 0; i < 30; i++) {
                 setTimeout(crearElemento, i * 100);
             }
